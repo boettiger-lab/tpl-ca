@@ -54,7 +54,8 @@
       "Which CA congressional districts have had failed conservation ballot measures, and how much funding was at stake?",
       "Which Assembly districts have the most protected acreage recorded in the Conservation Almanac?",
       "How much has the Land and Water Conservation Fund invested in Senate District 2?",
-      "Show me conservation sites that overlap high-pollution communities using CalEnviroScreen."
+      "Show me conservation sites that overlap high-pollution communities using CalEnviroScreen.",
+      "Show historic fire perimeters with a slider to filter which years of wildfire appear on the map."
     ]
   },
   "collections": [

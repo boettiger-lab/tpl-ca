@@ -13,7 +13,7 @@ Published to `s3://public-tpl/`:
 | `ca-agency-plans/SOURCES.md` | `clean.py`: where each document came from, as a table to send to partners |
 | `ca-agency-plans/LICENSE.md` | `LICENSE.md` in this folder |
 
-The collection is linked as a child of `public-tpl/stac-collection.json` and loaded by the LLM apps through `layers-input.json` (here and in `tpl-internal/ca`). Both tables are assets of the one collection, so an app that loads `ca-agency-plans` gets both.
+The LLM apps load the collection by its URL (`collection_url` in `layers-input.json`, here and in `tpl-internal/ca`). Both tables are assets of the one collection, so an app that loads `ca-agency-plans` gets both.
 
 ## Files in this folder
 
@@ -36,9 +36,17 @@ The collection is linked as a child of `public-tpl/stac-collection.json` and loa
    uv run --with pymupdf --with pyarrow --with openpyxl --with requests python passages.py documents.csv $B/ca-agency-plans-passages.parquet pdfs
    uv run --with pyarrow python make_stac.py $B/ca-agency-plans.parquet $B/ca-agency-plans-passages.parquet $B/stac-collection.json
    ```
-4. Upload (needs NRP S3 credentials in the environment for the `nrp` rclone remote). The second argument uploads the PDFs that `documents.csv` lists; leave it out when no document changed:
+4. Upload. The bucket's write key is the `rclone-config` secret in the `geo-workflows` namespace, so run `publish.sh` in a pod there (it needs Python and rclone; `ghcr.io/boettiger-lab/datasets` has both). The second argument uploads the PDFs that `documents.csv` lists; leave it out when no document changed:
    ```bash
-   ./publish.sh $B pdfs
+   kubectl -n geo-workflows run tpl-agency-plans-publish --image=ghcr.io/boettiger-lab/datasets:latest --restart=Never \
+     --overrides='{"spec":{"containers":[{"name":"tpl-agency-plans-publish","image":"ghcr.io/boettiger-lab/datasets:latest","command":["sleep","7200"],"volumeMounts":[{"name":"rc","mountPath":"/root/.config/rclone","readOnly":true}]}],"volumes":[{"name":"rc","secret":{"secretName":"rclone-config"}}]}}'
+   kubectl -n geo-workflows wait --for=condition=Ready pod/tpl-agency-plans-publish
+   P="-n geo-workflows tpl-agency-plans-publish"
+   kubectl exec $P -- mkdir -p /work/ap /work/build
+   tar cf - documents.csv SOURCES.md LICENSE.md publish.sh pdfs | kubectl exec -i $P -- tar xf - -C /work/ap
+   tar cf - -C $B ca-agency-plans.parquet ca-agency-plans-passages.parquet stac-collection.json | kubectl exec -i $P -- tar xf - -C /work/build
+   kubectl exec $P -- bash -c 'cd /work/ap && ./publish.sh /work/build pdfs'
+   kubectl delete pod $P
    ```
    Then delete `pdfs/`.
 

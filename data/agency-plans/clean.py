@@ -12,13 +12,20 @@ import pyarrow.parquet as pq
 
 PDF_BASE = "https://s3-west.nrp-nautilus.io/public-tpl/ca-agency-plans/pdfs"
 
-# the spreadsheet mixes short and full agency names; use the full name throughout
+# agency names spelled exactly as in the grant opportunities table's `administering_agency`,
+# so a grant joins to its agency's plans. Sierra Nevada Conservancy has no grant there yet.
 AGENCY = {
-    'CNRA': 'California Natural Resources Agency',
+    'CNRA': 'CNRA CA Natural Resources Agency',
     'CalFire': 'CAL FIRE',
-    'Department of State Parks': 'California Department of Parks and Recreation',
-    'Department of Fish and Wildlife': 'California Department of Fish and Wildlife',
-    'Department of Water Resources': 'California Department of Water Resources',
+    'California Coastal Conservancy': 'SCC State Coastal Conservancy',
+    'Department of State Parks': 'CA State Parks',
+    'Department of Fish and Wildlife': 'CDFW Department of Fish and Wildlife',
+    'Department of Water Resources': 'CA DWR Department of Water Resources',
+    'Ocean Protection Council': 'CA Ocean Protection Council',
+    'Rivers and Mountains Conservancy': 'RMC San Gabriel and Lower LA Rivers and Mountains Conservancy',
+    'Santa Monica Mountains Conservancy': 'SMMC Santa Monica Mountains Conservancy',
+    'Strategic Growth Council': 'CA Strategic Growth Council',
+    'Wildlife Conservation Board': 'CA WCB Wildlife Conservation Board',
 }
 
 # acronyms, spelling and vague names used as plan names

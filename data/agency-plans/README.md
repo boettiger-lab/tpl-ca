@@ -53,7 +53,8 @@ The LLM apps load the collection by its URL (`collection_url` in `layers-input.j
 ## What `clean.py` does
 
 - Renames the columns to `agency`, `plan_name` and `url`, and adds each plan's documents from `documents.csv`.
-- Replaces short agency names with full ones, and acronyms or vague names with the program name (the `AGENCY`, `PLAN` and `PLAN_BY_AGENCY` tables). DWR's 'Strategic Plan' becomes 'State Water Project Strategic Plan (Elevate to '28)', which is what the document is.
+- Spells each agency exactly as the grant opportunities table's `administering_agency` does (the `AGENCY` table), so a grant joins to its agency's plans with `list_contains(administering_agency, agency)`. When a new agency is added, copy its spelling from that table.
+- Replaces acronyms or vague plan names with the program name (the `PLAN` and `PLAN_BY_AGENCY` tables). DWR's 'Strategic Plan' becomes 'State Water Project Strategic Plan (Elevate to '28)', which is what the document is.
 - Writes `SOURCES.md`.
 
 ## What `passages.py` does

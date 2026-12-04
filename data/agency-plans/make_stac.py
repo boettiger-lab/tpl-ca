@@ -41,7 +41,7 @@ def main(plans_src, passages_src, out):
     today = f"{date.today().isoformat()}T00:00:00Z"
 
     plan_columns = [
-        ("agency", {"type": "string", "description": "California state agency that owns the plan or program. Values: " + ", ".join(agencies) + ".", "values": agencies}),
+        ("agency", {"type": "string", "description": "California state agency that owns the plan or program, spelled exactly as in the grant opportunities table's administering_agency (join with list_contains(administering_agency, agency)). Values: " + ", ".join(agencies) + ".", "values": agencies}),
         ("plan_name", {"type": "string", "description": "Name of the action plan, strategic plan, initiative or program. Several agencies each have one named 'Strategic Plan', so name plans together with their agency."}),
         ("url", {"type": "string", "description": "The agency's web page for the plan or program, as TPL listed it."}),
         ("document_title", {"type": "string", "description": "Title of the document behind the plan: the plan itself, the program's guidelines or fact sheet, or its web page saved as a PDF (titles ending '(web page)')."}),
@@ -51,7 +51,7 @@ def main(plans_src, passages_src, out):
     passage_columns = [
         ("passage_id", {"type": "string", "description": "Unique passage id."}),
         ("doc_id", {"type": "string", "description": "Document id, a hash of the PDF's bytes."}),
-        ("agency", {"type": "string", "description": "Agency that published the document (same values as in the plans table)."}),
+        ("agency", {"type": "string", "description": "Agency that published the document, spelled as in the plans table and the grant opportunities table's administering_agency."}),
         ("document_title", {"type": "string", "description": "Title of the document the passage is from."}),
         ("pdf_url", {"type": "string", "description": "Link to the document; joins to the plans table to find which plan or program it belongs to."}),
         ("page", {"type": "int64", "description": "PDF page number (1 is the first page of the file, not the printed page number)."}),
@@ -90,13 +90,22 @@ WHERE t.text ILIKE '%wetland%'
 GROUP BY ALL ORDER BY passages DESC;
 ```
 
-**Cross-referencing grants.** The California grant opportunities table (`{GRANTS}`), where loaded, lists programs TPL can apply to. To show how a project fits a grant, find the grant's agency there, then search that agency's passages here for the project's themes.
+**Cross-referencing grants.** The California grant opportunities table (`{GRANTS}`), where loaded, lists programs TPL can apply to. `agency` here is spelled exactly as in its `administering_agency` list, so a grant joins to its agency's plans with `list_contains(g.administering_agency, t.agency)`. The Sierra Nevada Conservancy has plans here but no grant there. Example: what the plans of the agencies running current grants say about extreme heat:
+
+```sql
+SELECT g.grant_name, t.agency, t.document_title, t.page, t.text, t.pdf_url
+FROM read_parquet('{GRANTS}') g
+JOIN read_parquet('{PASSAGES}') t ON list_contains(g.administering_agency, t.agency)
+WHERE g.current_opp AND regexp_matches(t.text, '(?i)extreme heat|urban heat|cooling')
+ORDER BY g.grant_name, t.page
+LIMIT 30;
+```
 
 **Coverage.** Most documents are the plan itself or the program's current guidelines. Some programs publish only a web page or a short fact sheet, saved here as a PDF: the four Wildlife Conservation Board programs (each also paired with WCB's General Grant Guidelines), State Parks' Outdoors for All Initiative, the Coastal Conservancy's Climate Ready Program, DWR's Climate Change and Urban Streams Restoration programs, OPC's two goal pages, the Santa Monica Mountains Conservancy's programs page, the Sierra Nevada Conservancy's grants page, and the SGC CACE, SALC and AHSC fact sheets. The California Water Plan has both Update 2023 and the web page on the 2028 update. Documents were downloaded in December 2026; plans and grant rounds change, so check dates in the text.
 
 **Source.** Trust for Public Land California team (the list of plans); the documents are each agency's own publications, downloaded from the agency's website (`source_url`).
 
-**Processing.** The list was converted from a spreadsheet. Short agency names were replaced with full ones (e.g. 'CNRA' became 'California Natural Resources Agency'), 'SALC' became 'Sustainable Agricultural Lands Conservation Program', and DWR's 'Strategic Plan' became 'State Water Project Strategic Plan (Elevate to '28)', which is what the document is. Each plan was matched to its documents by hand; the documents are mirrored unchanged under `{BUCKET}/ca-agency-plans/pdfs/`. Passages were extracted with PyMuPDF.
+**Processing.** The list was converted from a spreadsheet. Agency names were respelled to match the grant opportunities table (e.g. 'CNRA' became 'CNRA CA Natural Resources Agency', 'Department of State Parks' became 'CA State Parks'), 'SALC' became 'Sustainable Agricultural Lands Conservation Program', and DWR's 'Strategic Plan' became 'State Water Project Strategic Plan (Elevate to '28)', which is what the document is. Each plan was matched to its documents by hand; the documents are mirrored unchanged under `{BUCKET}/ca-agency-plans/pdfs/`. Passages were extracted with PyMuPDF.
 
 **Terms.** The list may only be used in the Trust for Public Land California app. The documents are public agency publications."""
 

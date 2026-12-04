@@ -676,9 +676,9 @@
             "county",
             "ZIP",
             "CIscore",
-            "CIscore_Pctl",
+            "CIscoreP",
             "Pollution_Pctl",
-            "PopChar_Pctl"
+            "PopCharPctl"
           ]
         }
       ]

@@ -3,3 +3,8 @@
 # Editor / notebook artifacts
 .ipynb_checkpoints/
 .vscode/
+
+# agency plans source spreadsheet and downloaded PDFs: not committed (PDFs go to s3://public-tpl)
+data/agency-plans/*.xlsx
+data/agency-plans/pdfs/
+__pycache__/

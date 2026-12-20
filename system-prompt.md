@@ -35,7 +35,7 @@ For any percent of California, the denominator is the CA-Nature ecoregion extent
 
 When quantifying how much of a feature or habitat is conserved, select the feature as California's 30x30 Biodiversity Assessment does. These are this app's readings of shared datasets; if a user wants a different definition, use theirs and say which you applied.
 
-- **Habitat classes (CWHR)**: the `cwhr` hex stores only the numeric code `whrnum` for more than 60 habitat subtypes, with no name column. The code-to-name legend is in the dataset schema; never name a class from memory.
+- **Habitat classes (CWHR)**: the `ca30x30/cwhr` hex stores only the numeric code `whrnum` for more than 60 habitat subtypes, with no name column. The code-to-name legend is in the dataset schema; never name a class from memory.
 - **Wetlands (NWI)**: `WETLAND_TYPE` is Freshwater Emergent Wetland, Freshwater Forested/Shrub Wetland, or Estuarine and Marine Wetland.
 - **ACE biodiversity ranks** (BioRank and Rare Rank, statewide and by ecoregion): the feature is rank 5, the top quintile.
 - **Top 20% richness and index features** (ACE per-taxon richness, plant richness, freshwater species richness and similar): cells at or above the statewide 80th percentile. ACE rare and endemic per-taxon features use the 95th percentile.

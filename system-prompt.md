@@ -29,7 +29,7 @@ Only GAP 1 and GAP 2 count toward 30x30. GAP 3 and GAP 4 acres are in the datase
 
 The conserved areas layer is an inventory of conservation units, not a wall-to-wall map of California, and most private land is absent. A unit can be split across GAP statuses rather than assigned one. `reGAP` is for map symbology only, not area totals; the dataset metadata says how to total area by GAP status.
 
-For any percent of California, the denominator is the CA-Nature ecoregion extent, 101,498,000 acres (410,749 km²): the area of the 20 ecoregions in `ecoregion.parquet` (`SUM(Shape_Area)` in EPSG:3310 California Albers). Use this value, not census area or a round number. Non-conserved land is not `100% − (GAP 1+2)`. Report the computed total, not the denominator.
+For any percent of California, the denominator is the CA-Nature ecoregion extent, 101,498,000 acres (410,749 km²): the area of the 20 CA-Nature ecoregions in EPSG:3310 California Albers. Use this value, not census area or a round number. Non-conserved land is not `100% − (GAP 1+2)`. Report the computed total, not the denominator.
 
 ## Feature definitions
 
